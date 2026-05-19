@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><E-BOOK></E-BOOK>: Anti Narkotika - Defender Project</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- DESIGN SYSTEM & TEMING --- */
+        :root {
+            --bg-primary: #1c2e49; 
+            --bg-secondary: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --sidebar-width: 320px;
+            --transition-speed: 0.4s;
+            --shadow-lg: 0 10px 25px -5px rgba(20, 79, 206, 0.822), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- BASIC RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+       body {
+    margin: 0;
+    padding: 0;
+    background-image: var(--bg-primary);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--bg-primary);
+    background-size: cover;
+    background-position: center;
+
+    opacity: 0.3; /* Atur transparansi gambar */
+
+    z-index: -1;
+}
+
+        /* --- ANIMASI TRANSISI --- */
+        @keyframes fadeInPage {
+            from {
+                opacity: 10;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* --- SIDEBAR (DAFTAR ISI) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+             background-color: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 10;
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), transparent);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h1 i {
+            color: var(--accent-color);
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .chapter-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            padding: 15px 10px;
+        }
+
+        .chapter-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chapter-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .chapter-item {
+            margin-bottom: 8px;
+        }
+
+        .chapter-btn {
+            width: 100%;
+            padding: 12px 14px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .chapter-btn .bab-num {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 6px;
+            border-radius: 6px;
+            min-width: 50px;
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+        .chapter-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.02);
+            transform: translateX(3px);
+        }
+
+        .chapter-item.active .chapter-btn {
+            color: #fff;
+            background: var(--accent-gradient);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chapter-item.active .chapter-btn .bab-num {
+            background: rgba(0, 0, 0, 0.15);
+            color: #fff;
+        }
+
+        /* --- MAIN AREA & CONTENT --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-color: var(--bg-primary);
+            overflow: hidden;
+        }
+
+        /* Top Bar Mobile */
+        .top-bar {
+            height: 60px;
+            background-color: var(--bg-secondary);
+            display: none;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 9;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .top-bar-title {
+            margin-left: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Halaman Isi Buku */
+        .book-page {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .book-page.active {
+            display: block;
+            animation: fadeInPage var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .page-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 60px;
+        }
+
+        /* --- TYPOGRAPHY & LAYOUT MATERI --- */
+        .bab-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(3, 87, 122, 0.08);
+            color: var(--accent-color);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .page-inner h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-color), transparent);
+            margin: 20px 0 30px 0;
+            border-radius: 2px;
+        }
+
+        .sub-heading {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 30px 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-heading i {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+        }
+
+        .book-page p {
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: #cbd5e1;
+            margin-bottom: 18px;
+            text-align: justify;
+        }
+
+        /* Info Card Components */
+        .info-card {
+            background-color: var(--bg-secondary);
+            border-radius: 14px;
+            padding: 22px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .info-card h4 {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card h4 i {
+            color: #34d399;
+        }
+
+        /* List Styling */
+        .custom-list {
+            list-style: none;
+            margin: 10px 0 15px 0;
+        }
+
+        .custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        .custom-list li::before {
+            content: "\f058";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--accent-color);
+        }
+
+        /* Alert Law/Danger Box */
+        .law-box {
+            background: linear-gradient(to right, rgba(239, 68, 68, 0.08), transparent);
+            border-left: 4px solid #ef4444;
+            padding: 18px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .law-box h4 {
+            color: #f87171;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* TABLE STYLE (Mitos & Fakta) */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #020617;
+            color: #fff;
+            padding: 12px 16px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: var(--bg-secondary);
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        tr td:first-child {
+            color: #f87171;
+            font-weight: 500;
+        }
+
+        tr td:last-child { 
+            color: #34d399;
+            font-weight: 500;
+        }
+
+        /* WELCOME SCREEN */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            animation: pulseIcon 3s infinite ease-in-out;
+        }
+
+        .quote-box {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.05), rgba(14, 165, 233, 0.05));
+            border-radius: 14px;
+            border: 1px dashed rgba(56, 189, 248, 0.3);
+            margin: 40px 0;
+        }
+
+        .quote-box p {
+            font-style: italic;
+            color: #fff;
+            font-size: 1.15rem;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        /* --- RESPONSIVE LAYOUT (HP & TAB) --- */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 60px;
+                bottom: 0;
+                width: 290px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .top-bar {
+                display: flex;
+            }
+
+            .book-page {
+                padding: 25px 20px;
+            }
+
+            .page-inner h2 {
+                font-size: 1.6rem;
+            }
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(3px);
+            z-index: 8;
+        }
+
+        .overlay.open {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="top-bar">
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="top-bar-title" id="topBarTitle">Materi Anti Narkotika</div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1><i class="fas fa-shield-halved"></i> Project Defender</h1>
+            <p>E-Book Edukasi Anti Narkotika</p>
+        </div>
+        <ul class="chapter-list">
+            <li class="chapter-item" data-target="welcome">
+                <button class="chapter-btn">
+                    <span class="bab-num"><i class="fas fa-home"></i></span>
+                    <span class="bab-title">Halaman Utama</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab1">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 1</span>
+                    <span class="bab-title">Seputar Narkotika</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab2">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 2</span>
+                    <span class="bab-title">Pelajar Anti Narkotika</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab3">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 3</span>
+                    <span class="bab-title">Hukum Narkotika</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab4">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 4</span>
+                    <span class="bab-title">Hukum Pidana Anak</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab5">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 5</span>
+                    <span class="bab-title">Peran Sekolah</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab6">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 6</span>
+                    <span class="bab-title">Keluarga Anti Narkotika</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab7">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 7</span>
+                    <span class="bab-title">Peran Masyarakat</span>
+                </button>
+            </li>
+            <li class="chapter-item" data-target="bab8">
+                <button class="chapter-btn">
+                    <span class="bab-num">BAB 8</span>
+                    <span class="bab-title">Dampak Penyalahgunaan</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+
+        <div class="book-page active" id="welcome">
+            <div class="welcome-screen">
+                <div class="welcome-icon"><i class="fas fa-book-bookmark"></i></div>
+                <h2>EDUKASI ANTI NARKOTIKA</h2>
+                <p style="text-align: center; max-width: 550px; margin-top: 10px; color: var(--text-muted);">Selamat datang di portal baca digital interaktif. Silakan gunakan menu bab untuk menavigasi materi edukasi secara lengkap dan komprehensif.</p>
+                
+                <div class="quote-box" style="width: 100%; max-width: 550px;">
+                    <p>"Selamatkan Masa Depan, Jauhi Bahaya Narkotika”</p>
+                    <p>"Di Susun Oleh: Calon Duta Pelajar Sadar Hukum”</p>"
+                </div>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab1">
+            <div class="page-inner">
+                <span class="bab-badge">Dasar Pengetahuan</span>
+                <h2>BAB 1 — SEPUTAR NARKOTIKA</h2>
+                <div class="divider"></div>
+                
+                <div class="sub-heading"><i class="fas fa-circle-info"></i> Pengertian Narkotika</div>
+                <p>Narkotika adalah zat atau obat yang berasal dari tanaman maupun bukan tanaman, baik alami, semi sintetis, maupun sintetis, yang dapat mempengaruhi kerja otak dan sistem saraf manusia. Penggunaan narkotika dapat menyebabkan perubahan kesadaran, mengurangi rasa sakit, menimbulkan rasa tenang berlebihan, hingga menyebabkan ketergantungan apabila digunakan tanpa pengawasan medis.</p>
+                <p>Dalam dunia kesehatan, narkotika sebenarnya memiliki manfaat penting, seperti digunakan sebagai obat bius saat operasi dan pengobatan tertentu yang harus diawasi dokter. Namun ketika digunakan secara sembarangan untuk mencari kesenangan sesaat, hal tersebut disebut penyalahgunaan narkotika.</p>
+                <p>Penyalahgunaan narkotika dapat merusak kesehatan fisik, mental, pendidikan, hubungan sosial, bahkan masa depan seseorang. Banyak pengguna awalnya hanya mencoba karena rasa penasaran atau ajakan teman, namun akhirnya mengalami ketergantungan dan sulit berhenti.</p>
+                <p>Maka dari itu, penting bagi generasi muda untuk memahami bahaya narkotika sejak dini agar tidak mudah terpengaruh lingkungan negatif. Pengetahuan yang baik dapat menjadi benteng untuk melindungi diri dari penyalahgunaan narkotika.</p>
+
+                <div class="sub-heading"><i class="fas fa-layer-group"></i> Golongan Narkotika</div>
+                
+                <div class="info-card">
+                    <h4><i class="fas fa-triangle-exclamation" style="color: #ef4444;"></i> Golongan I</h4>
+                    <p>Narkotika Golongan I memiliki potensi ketergantungan sangat tinggi dan umumnya tidak digunakan untuk pengobatan biasa.</p>
+                    <p><strong>Contoh:</strong> Heroin, Kokain, Ganja, Sabu, Ekstasi.</p>
+                    <p><strong>Efek:</strong> Halusinasi, Ketergantungan berat, Kerusakan otak, Risiko overdosis tinggi.</p>
+                    <p><em>Golongan ini sangat berbahaya karena dapat membuat seseorang kehilangan kontrol terhadap dirinya sendiri dan merusak kesehatan secara cepat.</em></p>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-kit-medical" style="color: #f59e0b;"></i> Golongan II</h4>
+                    <p>Digunakan untuk pengobatan tertentu dengan pengawasan dokter karena masih memiliki manfaat medis.</p>
+                    <p><strong>Contoh:</strong> Morfin, Petidin.</p>
+                    <p><em>Meski digunakan dalam dunia medis, penyalahgunaan Golongan II tetap berbahaya dan dapat menyebabkan ketergantungan.</em></p>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-notes-medical" style="color: #10b981;"></i> Golongan III</h4>
+                    <p>Memiliki tingkat ketergantungan lebih ringan dan sering digunakan dalam dunia kesehatan.</p>
+                    <p><strong>Contoh:</strong> Kodein.</p>
+                    <p><em>Walaupun risikonya lebih ringan, penggunaan tanpa aturan tetap dapat membahayakan tubuh.</em></p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-arrow-up-z-a"></i> Faktor Penyebab Penyalahgunaan</div>
+                <div class="info-card">
+                    <p><strong>Faktor Internal:</strong> Rasa penasaran, ingin dianggap keren, kurang percaya diri, sedang stres, atau adanya masalah keluarga.</p>
+                    <p><strong>Faktor Eksternal:</strong> Pengaruh teman, pergaulan bebas, kurang perhatian keluarga, dan lingkungan buruk.</p>
+                    <p style="margin-top: 10px; font-style: italic;">Penyalahgunaan narkotika sering dimulai dari hal kecil seperti ikut-ikutan teman. Maka dari itu, penting untuk memilih lingkungan yang sehat dan memiliki prinsip hidup yang kuat agar tidak mudah terpengaruh.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab2">
+            <div class="page-inner">
+                <span class="bab-badge">Generasi Emas</span>
+                <h2>BAB 2 — PELAJAR ANTI NARKOTIKA</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-graduation-cap"></i> Pentingnya Pelajar Menjauhi Narkotika</div>
+                <p>Pelajar adalah generasi penerus bangsa yang memiliki masa depan panjang. Penyalahgunaan narkotika pada usia pelajar sangat berbahaya karena dapat merusak perkembangan otak, menghancurkan pendidikan, dan menghilangkan cita-cita.</p>
+                <p>Usia remaja merupakan masa yang sangat mudah dipengaruhi lingkungan. Karena itu, pelajar harus mampu memilih pergaulan yang sehat dan berani menolak ajakan negatif.</p>
+
+                <div class="sub-heading"><i class="fas fa-hand-holding-hand"></i> Cara Menolak Ajakan Narkotika</div>
+                <div class="info-card">
+                    <ul class="custom-list">
+                        <li>Katakan “tidak” dengan tegas</li>
+                        <li>Jangan takut dijauhi</li>
+                        <li>Tinggalkan lingkungan negatif</li>
+                        <li>Cari teman yang positif</li>
+                    </ul>
+                    <p><strong>Contoh Sikap Nyata:</strong> <em>“Aku nggak mau merusak masa depanku hanya karena ikut-ikutan.”</em></p>
+                    <p style="font-size: 0.95rem; color: var(--text-muted);">Menolak narkotika bukan berarti tidak setia kawan, tetapi bentuk menjaga diri dan masa depan agar tetap baik.</p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-skull-crossbones"></i> Bahaya Overdosis</div>
+                <p>Overdosis terjadi ketika tubuh menerima narkotika dalam jumlah berlebihan sehingga organ tubuh tidak mampu bekerja secara normal.</p>
+                <div class="law-box">
+                    <h4>Gejala Klinis Overdosis:</h4>
+                    <p>Sesak napas, kejang-kejang, pingsan/hilang kesadaran, hingga jantung berhenti berdetak.</p>
+                    <p style="margin-top: 8px; font-weight: 500; color: #f87171;">Overdosis dapat menyebabkan kematian mendadak karena tubuh tidak mampu menahan efek zat berbahaya yang masuk. Maka dari itu, jangan pernah mencoba narkotika walaupun hanya sekali karena dampaknya bisa sangat fatal.</p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-link-slash"></i> Bahaya Ketergantungan</div>
+                <p>Ketergantungan menyebabkan seseorang mengalami perubahan drastis dalam hidupnya, di antaranya:</p>
+                <ul class="custom-list">
+                    <li>Sulit berhenti dan merasa tersiksa jika zat tidak terpenuhi</li>
+                    <li>Mudah marah dan emosional tidak stabil</li>
+                    <li>Kehilangan fokus belajar secara total</li>
+                    <li>Rela melakukan tindakan kriminal apa saja demi mendapatkan narkotika</li>
+                </ul>
+                <p>Ketergantungan tidak hanya merusak tubuh, tetapi juga menghancurkan pendidikan, hubungan keluarga, dan masa depan seseorang. Karena itu, hidup sehat tanpa narkotika adalah pilihan terbaik.</p>
+
+                <div class="sub-heading"><i class="fas fa-clipboard-question"></i> Mitos dan Fakta</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mitos</th>
+                                <th>Fakta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>“Sekali coba tidak apa-apa”</td>
+                                <td>Sekali mencoba dapat menyebabkan kecanduan secara permanen.</td>
+                            </tr>
+                            <tr>
+                                <td>“Narkotika bikin keren”</td>
+                                <td>Justru menghancurkan potensi diri dan masa depan.</td>
+                            </tr>
+                            <tr>
+                                <td>“Narkotika membuat percaya diri”</td>
+                                <td>Merusak stabilitas mental dan emosi secara jangka panjang.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-style: italic; font-size: 0.95rem; color: var(--text-muted);">Maka dari itu, jangan mudah percaya pada ajakan atau informasi yang salah tentang narkotika.</p>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab3">
+            <div class="page-inner">
+                <span class="bab-badge">Aturan Negara</span>
+                <h2>BAB 3 — HUKUM NARKOTIKA (UU NO. 35 TAHUN 2009)</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-gavel"></i> Pengertian UU Narkotika</div>
+                <p>UU No. 35 Tahun 2009 dibuat untuk mengatur penggunaan, pengawasan, dan pemberantasan narkotika di Indonesia.</p>
+                <div class="info-card">
+                    <h4>Tujuan Undang-Undang:</h4>
+                    <ul class="custom-list">
+                        <li>Melindungi masyarakat dari bahaya zat terlarang</li>
+                        <li>Memberantas jaringan peredaran gelap narkotika</li>
+                        <li>Mencegah meluasnya penyalahgunaan</li>
+                        <li>Memberikan hak rehabilitasi bagi korban penyalahgunaan</li>
+                    </ul>
+                </div>
+                <p>Undang-undang ini dibuat agar masyarakat sadar bahwa narkotika bukan hanya merusak kesehatan, tetapi juga memiliki konsekuensi hukum yang sangat berat.</p>
+
+                <div class="sub-heading"><i class="fas fa-user-slash"></i> Pasal bagi Pengguna Narkotika</div>
+                <div class="law-box" style="border-left-color: #f59e0b;">
+                    <h4>Pasal 127 UU No. 35 Tahun 2009</h4>
+                    <p>Mengatur tentang penyalahguna narkotika untuk konsumsi diri sendiri.</p>
+                    <ul class="custom-list" style="margin-top: 10px;">
+                        <li><strong>Pengguna Golongan I:</strong> Diancam pidana penjara maksimal 4 tahun.</li>
+                        <li><strong>Pengguna Golongan II:</strong> Diancam pidana penjara maksimal 2 tahun.</li>
+                        <li><strong>Pengguna Golongan III:</strong> Diancam pidana penjara maksimal 1 tahun.</li>
+                    </ul>
+                    <p style="margin-top: 8px; font-size: 0.95rem; color: #cbd5e1;">Namun dalam prosesnya, pengguna dapat diarahkan ke lembaga rehabilitasi medis dan sosial karena dianggap juga sebagai korban penyalahgunaan.</p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-child"></i> Pengencana Hukum Pengguna di Bawah Umur</div>
+                <p>Jika pengguna atau penyalahguna narkotika terbukti masih anak-anak:</p>
+                <ul class="custom-list">
+                    <li>Tetap dikenakan acuan pelanggaran Pasal 127.</li>
+                    <li>Tetapi proses penanganan hukumnya wajib menggunakan UU Sistem Peradilan Pidana Anak.</li>
+                    <li>Anak berhak mendapat pendampingan penuh dari orang tua/wali serta bantuan hukum.</li>
+                    <li>Dapat dialihkan ke jalur rehabilitasi dan lebih diutamakan proses pembinaan karakter.</li>
+                </ul>
+                <p>Hal ini dilakukan agar anak masih memiliki kesempatan memperbaiki masa depan dan kembali ke lingkungan yang baik.</p>
+
+                <div class="sub-heading"><i class="fas fa-truck-ramp-box"></i> Pasal bagi Pengedar</div>
+                <div class="law-box">
+                    <h4>Pasal 114 UU No. 35 Tahun 2009</h4>
+                    <p>Mengatur sanksi bagi setiap orang yang terbukti menawarkan untuk dijual, menjual, membeli, menerima, menjadi perantara dalam jual beli, atau menyerahkan narkotika.</p>
+                    <p style="margin-top: 5px; font-weight: 600; color: #ef4444;">Ancaman Hukuman: Pidana penjara minimal 5 tahun, maksimal 20 tahun atau seumur hidup, serta denda bernilai besar.</p>
+                    <p style="margin-top: 8px; font-size: 0.95rem;">Pengedar dianggap sangat berbahaya karena merusak banyak kehidupan dan menyebarkan narkotika kepada masyarakat secara sengaja.</p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-weight-hanging"></i> Jika Barang Bukti Lebih dari 5 Gram</div>
+                <ul class="custom-list">
+                    <li><strong>Pasal 112 Ayat (2):</strong> Jika kedapatan memiliki/menguasai narkotika bukan tanaman melebihi 5 gram, diancam pidana penjara minimal 5 tahun dan maksimal 20 tahun.</li>
+                    <li><strong>Pasal 114 Ayat (2):</strong> Jika terbukti mengedarkan narkotika melebihi 5 gram, ancaman hukuman meningkat drastis hingga pidana penjara seumur hidup atau hukuman mati.</li>
+                </ul>
+                <p>Semakin besar barang bukti yang ditemukan, semakin berat ancaman hukuman yang diberikan karena dianggap berpotensi membahayakan lebih banyak nyawa masyarakat.</p>
+
+                <div class="sub-heading"><i class="fas fa-eye-slash"></i> Jika Mengetahui Tapi Membiarkan</div>
+                <div class="law-box" style="border-left-color: #ef4444;">
+                    <h4>Pasal 128 UU No. 35 Tahun 2009</h4>
+                    <p>Orang tua atau wali dari pecandu yang belum cukup umur, yang mengetahui anaknya menjadi pecandu narkotika namun sengaja tidak melaporkannya ke pihak berwajib/lembaga rehabilitasi, dapat dikenakan sanksi kurungan maksimal 6 bulan atau denda.</p>
+                </div>
+                <p>Maka dari itu, keluarga dan masyarakat harus peduli dan tidak membiarkan penyalahgunaan narkotika terjadi di lingkungan sekitar.</p>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab4">
+            <div class="page-inner">
+                <span class="bab-badge">Perlindungan Anak</span>
+                <h2>BAB 4 — HUKUM PIDANA ANAK (UU NO. 11 TAHUN 2012)</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-scale-balanced"></i> Pengertian</div>
+                <p>UU ini mengatur sistem peradilan dan perlindungan hukum khusus bagi anak yang berhadapan dengan hukum (ABH), agar hak-hak esensial mereka sebagai anak tetap terlindungi demi masa depan yang baik.</p>
+
+                <div class="sub-heading"><i class="fas fa-code-pull-request"></i> Diversi</div>
+                <p>Diversi adalah pengalihan penyelesaian perkara anak dari proses peradilan pidana formal ke proses di luar peradilan pidana melalui jalur musyawarah atau mufakat bersama.</p>
+                <div class="info-card">
+                    <h4>Tujuan Utama Diversi:</h4>
+                    <ul class="custom-list">
+                        <li>Menghindari trauma psikologis peradilan pada anak</li>
+                        <li>Memberikan kesempatan langsung bagi anak untuk berubah</li>
+                        <li>Menjaga masa depan dan keberlanjutan pendidikan anak</li>
+                    </ul>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-hand-holding-heart"></i> Hak Anak dalam Peradilan</div>
+                <p>Setiap anak yang berproses hukum mutlak memiliki hak perlindungan:</p>
+                <ul class="custom-list">
+                    <li>Wajib didampingi oleh orang tua atau wali sepanjang proses hukum.</li>
+                    <li>Mendapat bantuan hukum formal dari pengacara atau BPH.</li>
+                    <li>Sama sekali tidak boleh diperlakukan secara kasar, intimidasi, atau kekerasan.</li>
+                    <li>Tetap wajib dipenuhi haknya untuk mendapatkan pendidikan formal.</li>
+                </ul>
+                <p>Undang-undang ini mengajarkan bahwa anak yang melakukan kesalahan tetap harus dibina secara humanis agar dapat menjadi pribadi yang lebih baik di masa depan.</p>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab5">
+            <div class="page-inner">
+                <span class="bab-badge">Preventif Akademik</span>
+                <h2>BAB 5 — PERAN SEKOLAH MENCEGAH NARKOTIKA</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-building-shield"></i> Peran Lingkungan Sekolah</div>
+                <p>Sekolah memiliki tanggung jawab besar dalam membentuk karakter dan melindungi siswa, mengingat sebagian besar waktu aktif remaja dihabiskan di lingkungan sekolah. Langkah nyata sekolah meliputi:</p>
+                <ul class="custom-list">
+                    <li>Mengadakan sosialisasi anti narkotika secara masif dan berkala.</li>
+                    <li>Menyelenggarakan seminar edukasi interaktif mengenai kesehatan remaja.</li>
+                    <li>Memperketat pengawasan terhadap aktivitas siswa di lingkungan sekolah.</li>
+                    <li>Membuka wadah kegiatan positif seperti ekstrakurikuler seni, olahraga, dan organisasi.</li>
+                    <li>Memaksimalkan layanan konseling melalui peran Guru BK (Bimbingan Konseling).</li>
+                </ul>
+
+                <div class="sub-heading"><i class="fas fa-user-tie"></i> Peran Guru</div>
+                <p>Guru bukan sekadar pengajar materi pelajaran di kelas, melainkan pembimbing moral utama siswa di sekolah. Guru harus aktif membimbing, mengamati setiap perubahan mencolok perilaku siswa, memberikan edukasi preventif secara berkesinambungan, serta memposisikan diri sebagai tempat konsultasi yang aman dan nyaman bagi siswa.</p>
+
+                <div class="sub-heading"><i class="fas fa-user-clock"></i> Tanda Siswa Terpengaruh Narkotika</div>
+                <div class="info-card">
+                    <p>Penting bagi ekosistem sekolah untuk mendeteksi indikasi awal siswa yang terpapar:</p>
+                    <ul class="custom-list">
+                        <li>Penurunan nilai akademik yang drastis dan mendadak</li>
+                        <li>Sering bolos sekolah tanpa alasan yang jelas</li>
+                        <li>Kerap terlihat mengantuk, lesu, atau kehilangan fokus di dalam kelas</li>
+                        <li>Stabilitas emosi terganggu (mudah tersinggung atau marah)</li>
+                        <li>Menarik diri dari sirkel pertemanan positif dan cenderung mengisolasi diri</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic; font-size: 0.95rem; color: var(--text-muted);">Jika tanda-tanda ini muncul, pihak sekolah dan keluarga harus segera berkolaborasi memberikan perhatian dan bantuan penanganan khusus.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab6">
+            <div class="page-inner">
+                <span class="bab-badge">Pilar Utama</span>
+                <h2>BAB 6 — KELUARGA ANTI NARKOTIKA</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-house-chimney-user"></i> Peran Keluarga</div>
+                <p>Keluarga adalah unit sosial terkecil sekaligus benteng pertahanan paling pertama dan utama dalam memproteksi anak dari ancaman jeratan narkotika.</p>
+                <div class="info-card">
+                    <h4>Metode Preventif dalam Keluarga:</h4>
+                    <ul class="custom-list">
+                        <li>Memberikan perhatian batin, kasih sayang, dan kehangatan yang cukup.</li>
+                        <li>Mengawasi sirkel pergaulan luar anak tanpa terkesan mengekang.</li>
+                        <li>Mengajarkan secara terbuka mengenai bahaya nyata penyalahgunaan narkotika.</li>
+                        <li>Menciptakan ruang komunikasi yang nyaman agar keluarga menjadi tempat pertama anak bercerita saat menghadapi masalah.</li>
+                    </ul>
+                    <p style="margin-top: 8px; font-size: 0.95rem; font-style: italic;">Anak yang merasa diperhatikan dan disayangi di rumah biasanya akan lebih terbuka kepada keluarga dan tidak mudah mencari pelarian destruktif ke hal-hal negatif.</p>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-heart-crack"></i> Dampak Kurang Perhatian</div>
+                <p>Ketika ruang kehangatan di rumah hilang, anak akan mengalami kekosongan emosional. Dampaknya, anak menjadi jauh lebih rentan dipengaruhi oleh lingkungan pergaulan yang buruk, mudah terbujuk mencari pelarian instan ke zat adiktif, serta rentan mengalami stres atau depresi berat tanpa penanganan yang tepat. Komunikasi yang sehat dalam keluarga adalah kunci.</p>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab7">
+            <div class="page-inner">
+                <span class="bab-badge">Sinergi Sosial</span>
+                <h2>BAB 7 — PERAN MASYARAKAT MELAWAN NARKOTIKA</h2>
+                <div class="divider"></div>
+
+                <div class="sub-heading"><i class="fas fa-users-viewfinder"></i> Bentuk Peran Aktif Masyarakat</div>
+                <p>Pencegahan narkotika tidak akan berjalan maksimal tanpa kepedulian dari lingkungan sekitar. Jaringan pengedar akan sulit bergerak jika ruang sosial dipersempit oleh peran aktif masyarakat, melalui:</p>
+                <div class="info-card">
+                    <ul class="custom-list">
+                        <li>Berani melaporkan indikasi aktivitas mencurigakan kepada pihak berwajib atau BNN.</li>
+                        <li>Mengadakan kegiatan penyuluhan anti narkoba secara swadaya di lingkungan RT/RW.</li>
+                        <li>Menjaga keamanan lingkungan kolektif melalui program siskamling terpadu.</li>
+                        <li>Membantu merangkul, menerima, dan mendukung mantan pecandu yang sedang dalam masa pemulihan agar tidak kembali terjerumus.</li>
+                    </ul>
+                </div>
+
+                <div class="sub-heading"><i class="fas fa-people-roof"></i> Pencegahan di Lingkungan Rumah</div>
+                <p>Masyarakat harus aktif menyediakan lingkungan yang ramah anak dan remaja dengan menggalakkan kegiatan-kegiatan positif (seperti karang taruna, olahraga bersama, keagamaan), memperketat pengawasan lingkungan dari orang asing yang mencurigakan, serta konsisten melakukan edukasi rutin lintas generasi.</p>
+            </div>
+        </div>
+
+        <div class="book-page" id="bab8">
+            <div class="page-inner">
+                <span class="bab-badge">Konsekuensi Nyata</span>
+                <h2>BAB 8 — DAMPAK PENYALAHGUNAAN NARKOTIKA</h2>
+                <div class="divider"></div>
+
+                <p class="lead-paragraph" style="font-weight: 500; color: #f87171;">Penyalahgunaan narkotika membawa efek kerusakan sistemik jangka panjang yang luar biasa masif pada segala lini kehidupan.</p>
+
+                <div class="sub-heading"><i class="fas fa-heart-pulse"></i> 1. Dampak Fisik</div>
+                <p>Zat kimia beracun di dalam narkotika merusak organ vital secara progresif, memicu kerusakan jaringan sel otak secara permanen, menyebabkan gangguan fungsi jantung, kerusakan paru-paru akut, menurunkan imunitas tubuh secara ekstrem, hingga memicu kegagalan organ menyeluruh.</p>
+
+                <div class="sub-heading"><i class="fas fa-brain"></i> 2. Dampak Psikologis</div>
+                <p>Menyerang sistem mental pengguna, mengakibatkan perubahan suasana hati ekstrem, emosi labil (mudah marah), gangguan halusinasi berat, delusi, depresi mendalam, serta serangan kecemasan berlebih (paranoid).</p>
+
+                <div class="sub-heading"><i class="fas fa-user-group"></i> 3. Dampak Sosial</div>
+                <p>Pengguna lambat laun akan dikucilkan dan dijauhi oleh lingkungan pertemanan sehat, memicu konflik internal hebat di dalam keluarga, risiko putus sekolah yang tinggi, serta rekam jejak buruk yang membuat penderita sangat sulit mendapatkan pekerjaan layak di kemudian hari.</p>
+
+                <div class="sub-heading"><i class="fas fa-hourglass-end"></i> 4. Dampak Masa Depan</div>
+                <p>Prestasi akademik dan non-akademik hancur total, hilangnya fokus pencapaian cita-cita masa depan, terjerat masalah hukum pidana berat, hingga hancurnya kepercayaan orang-orang terdekat yang menyayangi mereka.</p>
+
+                <div class="law-box" style="border-left-color: #ef4444; margin-top: 35px;">
+                    <h4>Catatan Akhir Penutup Bab</h4>
+                    <p>Penyalahgunaan narkotika bukan hanya merusak diri sendiri, tetapi juga menghancurkan keluarga, pendidikan, dan masa depan. Maka dari itu, penting bagi generasi muda untuk menjaga diri, memilih pergaulan yang sehat, dan berani berkata tidak terhadap narkotika.</p>
+                </div>
+
+                <div class="sub-heading" style="margin-top: 45px;"><i class="fas fa-flag-checkered"></i> KESIMPULAN</div>
+                <div class="info-card" style="border: 1px solid rgba(56, 189, 248, 0.2); background: rgba(30, 41, 59, 0.5);">
+                    <p>Narkotika merupakan ancaman serius bagi kesehatan, pendidikan, dan masa depan generasi muda. Pencegahan harus dilakukan bersama oleh keluarga, sekolah, masyarakat, dan pemerintah agar tercipta lingkungan yang sehat dan bebas narkotika.</p>
+                    <p style="text-align: center; font-weight: 700; color: #fff; margin-top: 15px; font-size: 1.1rem;">“Masa depan cerah dimulai dari hidup sehat tanpa narkotika.”</p>
+                </div>
+
+                <div class="sub-heading" style="margin-top: 30px;"><i class="fas fa-bookmark"></i> SUMBER INFORMASI</div>
+                <ul class="custom-list" style="font-size: 0.9rem; color: var(--text-muted);">
+                    <li>BNN (Badan Narkotika Nasional)</li>
+                    <li>Kementerian Kesehatan RI</li>
+                    <li>JDIH BPK RI – UU No. 35 Tahun 2009</li>
+                    <li>Kementerian Hukum RI</li>
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chapterItems = document.querySelectorAll('.chapter-item');
+            const bookPages = document.querySelectorAll('.book-page');
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const topBarTitle = document.getElementById('topBarTitle');
+
+            // Fungsi ganti halaman dengan efek transisi
+            function switchPage(targetId, chapterTitle) {
+                // Sembunyikan halaman yang aktif saat ini
+                bookPages.forEach(page => page.classList.remove('active'));
+                chapterItems.forEach(item => item.classList.remove('active'));
+
+                // Tampilkan halaman target
+                const targetPage = document.getElementById(targetId);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    targetPage.scrollTop = 0; // Reset posisi scroll ke atas buku
+                }
+
+                // Cari menu item yang sesuai lalu tandai aktif
+                const activeItem = document.querySelector(`[data-target="${targetId}"]`);
+                if (activeItem) {
+                    activeItem.classList.add('active');
+                }
+
+                // Sinkronisasi judul di Top Bar Mobile
+                if (chapterTitle && window.innerWidth <= 768) {
+                    topBarTitle.textContent = chapterTitle;
+                } else if (window.innerWidth <= 768) {
+                    topBarTitle.textContent = "Defender E-Book";
+                }
+
+                // Tutup drawer menu mobile setelah klik halaman
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+
+            // Event handler klik menu bab
+            chapterItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.getAttribute('data-target');
+                    const title = item.querySelector('.bab-title').textContent;
+                    switchPage(target, title);
+                });
+            });
+
+            // Logika Hamburguer Menu Mobile (HP)
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('open');
+            });
+
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            });
+
+            // Handle resize layar otomatis
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
